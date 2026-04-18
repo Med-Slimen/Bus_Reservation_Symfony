@@ -27,6 +27,9 @@ class Bus
     #[ORM\OneToMany(targetEntity: Trip::class, mappedBy: 'bus')]
     private Collection $trips;
 
+    #[ORM\Column(length: 255)]
+    private ?string $plateNumber = null;
+
     public function __construct()
     {
         $this->trips = new ArrayCollection();
@@ -87,6 +90,18 @@ class Bus
                 $trip->setBus(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getPlateNumber(): ?string
+    {
+        return $this->plateNumber;
+    }
+
+    public function setPlateNumber(string $plateNumber): static
+    {
+        $this->plateNumber = $plateNumber;
 
         return $this;
     }
