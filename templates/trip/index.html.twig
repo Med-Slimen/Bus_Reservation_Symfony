@@ -1,45 +1,81 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Trip index{% endblock %}
+{% block title %}Available Trips
+{% endblock %}
 
 {% block body %}
-    <h1>Trip index</h1>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>DepartureTime</th>
-                <th>ArrivalTime</th>
-                <th>DepartureCity</th>
-                <th>ArrivalCity</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for trip in trips %}
-            <tr>
-                <td>{{ trip.id }}</td>
-                <td>{{ trip.departureTime ? trip.departureTime|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ trip.arrivalTime ? trip.arrivalTime|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ trip.departureCity }}</td>
-                <td>{{ trip.arrivalCity }}</td>
-                <td>{{ trip.price }}</td>
-                <td>{{ trip.status }}</td>
-                <td>
-                    <a href="{{ path('app_trip_show', {'id': trip.id}) }}">show</a>
-                    <a href="{{ path('app_trip_edit', {'id': trip.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="8">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h2>🚌 Available Trips</h2>
+		{% if is_granted('ROLE_ADMIN') %}
+			<a href="{{ path('app_trip_new') }}" class="btn btn-dark">+ Add New Trip</a>
+		{% endif %}
+	</div>
 
-    <a href="{{ path('app_trip_new') }}">Create new</a>
+	{% if trips is empty %}
+		<div class="alert alert-info text-center">
+			No trips available at the moment. Please check back later.
+		</div>
+	{% else %}
+		<div class="row">
+			{% for trip in trips %}
+				<div class="col-md-4 mb-4">
+					<div class="card h-100 shadow-sm">
+						<div class="card-header bg-dark text-white d-flex justify-content-between">
+							<span>{{ trip.departureCity }}</span>
+							<span>➡️</span>
+							<span>{{ trip.arrivalCity }}</span>
+						</div>
+						<div class="card-body">
+							<p class="mb-1">
+								<strong>🕐 Departure:</strong>
+								{{ trip.departureTime ? trip.departureTime|date('d/m/Y H:i') : 'N/A' }}
+							</p>
+							<p class="mb-1">
+								<strong>🕐 Arrival:</strong>
+								{{ trip.arrivalTime ? trip.arrivalTime|date('d/m/Y H:i') : 'N/A' }}
+							</p>
+							<p class="mb-1">
+								<strong>🚌 Bus:</strong>
+								{{ trip.bus ? trip.bus.plateNumber : 'N/A' }}
+							</p>
+							<p class="mb-1">
+								<strong>💺 Seats:</strong>
+								{{ trip.bus ? trip.bus.capacity : 'N/A' }}
+							</p>
+							<p class="mb-0">
+								<strong>📊 Status:</strong>
+								{% if trip.status == 'active' %}
+									<span class="badge bg-success">Active</span>
+								{% else %}
+									<span class="badge bg-secondary">{{ trip.status }}</span>
+								{% endif %}
+							</p>
+						</div>
+						<div class="card-footer d-flex justify-content-between align-items-center">
+							<span class="fs-5 fw-bold text-dark">{{ trip.price }}
+								DT</span>
+							<div>
+								{% if is_granted('ROLE_USER') %}
+									{% if bookedTripIds[trip.id] is defined %}
+										<span class="badge bg-success p-2">
+											✅ Booked — Seat
+											{{ bookedTripIds[trip.id] }}
+										</span>
+									{% else %}
+										<a href="{{ path('app_reservation_new', {'trip': trip.id}) }}" class="btn btn-dark btn-sm">Book</a>
+									{% endif %}
+								{% endif %}
+								{% if is_granted('ROLE_ADMIN') %}
+									<a href="{{ path('app_trip_show', {'id': trip.id}) }}" class="btn btn-outline-secondary btn-sm">Show</a>
+									<a href="{{ path('app_trip_edit', {'id': trip.id}) }}" class="btn btn-outline-dark btn-sm">Edit</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+				</div>
+			{% endfor %}
+		</div>
+	{% endif %}
+
 {% endblock %}

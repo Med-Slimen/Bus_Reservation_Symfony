@@ -1,4 +1,13 @@
 {{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+    {% if form.trip is defined %}
+        <div class="mb-3">
+            {{ form_label(form.trip, 'Select Trip', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.trip, {'attr': {'class': 'form-select'}}) }}
+            {{ form_errors(form.trip) }}
+        </div>
+    {% endif %}
+
+    <div class="d-grid mt-4">
+        <button class="btn btn-dark btn-lg">Confirm Booking</button>
+    </div>
 {{ form_end(form) }}

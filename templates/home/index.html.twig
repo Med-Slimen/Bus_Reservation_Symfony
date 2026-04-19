@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bus Reservation{% endblock %}
+
+{% block body %}
+
+    <!-- Hero Section -->
+    <div class="p-5 mb-4 bg-dark text-white rounded-3 text-center">
+        <div class="container-fluid py-3">
+            <h1 class="display-5 fw-bold">🚌 Bus Reservation</h1>
+            <p class="col-md-8 mx-auto fs-4">Book your bus tickets easily and quickly.</p>
+            {% if not app.user %}
+                <a href="{{ path('app_register') }}" class="btn btn-light btn-lg me-2">Get Started</a>
+                <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg">Login</a>
+            {% else %}
+                <a href="{{ path('app_trip_index') }}" class="btn btn-light btn-lg">View Available Trips</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row text-center mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="fs-1 mb-3">🗺️</div>
+                    <h5 class="card-title">Multiple Routes</h5>
+                    <p class="card-text text-muted">Choose from a wide range of routes across the country.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="fs-1 mb-3">🎫</div>
+                    <h5 class="card-title">Easy Booking</h5>
+                    <p class="card-text text-muted">Book your ticket in just a few clicks.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="fs-1 mb-3">❌</div>
+                    <h5 class="card-title">Free Cancellation</h5>
+                    <p class="card-text text-muted">Cancel your reservation at any time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to action -->
+    {% if app.user %}
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card bg-dark text-white shadow">
+                <div class="card-body p-4 text-center">
+                    <h5 class="card-title">View Trips</h5>
+                    <p class="card-text">Browse all available trips and book your seat.</p>
+                    <a href="{{ path('app_trip_index') }}" class="btn btn-light">View Trips</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card bg-secondary text-white shadow">
+                <div class="card-body p-4 text-center">
+                    <h5 class="card-title">My Reservations</h5>
+                    <p class="card-text">Check and manage your current reservations.</p>
+                    <a href="{{ path('app_reservation_index') }}" class="btn btn-light">My Reservations</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+{% endblock %}

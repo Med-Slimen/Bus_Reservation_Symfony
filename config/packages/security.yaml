@@ -19,14 +19,21 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
+                csrf_token_id: authenticate
                 default_target_path: /
             logout:
                 path: app_logout
                 target: /login
 
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+        - { path: ^/bus, roles: ROLE_ADMIN }
+        - { path: ^/user, roles: ROLE_ADMIN }
+        - { path: ^/trip/new, roles: ROLE_ADMIN }
+        - { path: ^/trip/edit, roles: ROLE_ADMIN }
+        - { path: ^/trip, roles: ROLE_USER }
+        - { path: ^/reservation, roles: ROLE_USER }
 
 when@test:
     security:

@@ -3,9 +3,44 @@
 {% block title %}New Reservation{% endblock %}
 
 {% block body %}
-    <h1>Create new Reservation</h1>
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h3 class="card-title text-center mb-4">🎫 Book a Ticket</h3>
 
-    {{ include('reservation/_form.html.twig') }}
+                {% if reservation.trip %}
+                    <div class="alert alert-dark mb-4">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ reservation.trip.departureCity }}</strong>
+                            <span>➡️</span>
+                            <strong>{{ reservation.trip.arrivalCity }}</strong>
+                        </div>
+                        <hr>
+                        <div class="row text-center">
+                            <div class="col">
+                                <small class="text-muted">Departure</small><br>
+                                {{ reservation.trip.departureTime ? reservation.trip.departureTime|date('d/m/Y H:i') : 'N/A' }}
+                            </div>
+                            <div class="col">
+                                <small class="text-muted">Arrival</small><br>
+                                {{ reservation.trip.arrivalTime ? reservation.trip.arrivalTime|date('d/m/Y H:i') : 'N/A' }}
+                            </div>
+                            <div class="col">
+                                <small class="text-muted">Price</small><br>
+                                <strong>{{ reservation.trip.price }} DT</strong>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
 
-    <a href="{{ path('app_reservation_index') }}">back to list</a>
+                {{ include('reservation/_form.html.twig') }}
+
+                <div class="text-center mt-3">
+                    <a href="{{ path('app_trip_index') }}" class="text-muted">← Back to trips</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

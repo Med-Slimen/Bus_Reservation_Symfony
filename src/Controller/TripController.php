@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Trip;
 use App\Form\TripType;
+use App\Repository\ReservationRepository;
 use App\Repository\TripRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,10 +16,24 @@ use Symfony\Component\Routing\Attribute\Route;
 final class TripController extends AbstractController
 {
     #[Route(name: 'app_trip_index', methods: ['GET'])]
-    public function index(TripRepository $tripRepository): Response
+    public function index(TripRepository $tripRepository, ReservationRepository $reservationRepository): Response
     {
+        $trips = $tripRepository->findAll();
+
+        // Build a list of trip IDs the current user already booked
+        $bookedTripIds = [];
+        if ($this->getUser()) {
+            foreach ($trips as $trip) {
+                $existing = $reservationRepository->findUserReservationForTrip($trip, $this->getUser());
+                if ($existing) {
+                    $bookedTripIds[$trip->getId()] = $existing->getSeatNumber();
+                }
+            }
+        }
+
         return $this->render('trip/index.html.twig', [
-            'trips' => $tripRepository->findAll(),
+            'trips' => $trips,
+            'bookedTripIds' => $bookedTripIds,
         ]);
     }
 
@@ -33,6 +48,7 @@ final class TripController extends AbstractController
             $entityManager->persist($trip);
             $entityManager->flush();
 
+            $this->addFlash('success', 'Trip created successfully!');
             return $this->redirectToRoute('app_trip_index', [], Response::HTTP_SEE_OTHER);
         }
 
@@ -59,6 +75,7 @@ final class TripController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
 
+            $this->addFlash('success', 'Trip updated successfully!');
             return $this->redirectToRoute('app_trip_index', [], Response::HTTP_SEE_OTHER);
         }
 
