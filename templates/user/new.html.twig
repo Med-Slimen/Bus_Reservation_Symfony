@@ -3,9 +3,21 @@
 {% block title %}New User{% endblock %}
 
 {% block body %}
-    <h1>Create new User</h1>
 
-    {{ include('user/_form.html.twig') }}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">➕ Add New User</h5>
+            </div>
+            <div class="card-body p-4">
+                {{ include('user/_form.html.twig', {'is_new': true}) }}
+            </div>
+            <div class="card-footer">
+                <a href="{{ path('app_user_index') }}" class="btn btn-outline-secondary">← Back to list</a>
+            </div>
+        </div>
+    </div>
+</div>
 
-    <a href="{{ path('app_user_index') }}">back to list</a>
 {% endblock %}

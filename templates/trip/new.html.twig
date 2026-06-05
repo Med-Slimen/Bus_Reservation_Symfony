@@ -3,9 +3,21 @@
 {% block title %}New Trip{% endblock %}
 
 {% block body %}
-    <h1>Create new Trip</h1>
 
-    {{ include('trip/_form.html.twig') }}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">➕ Create New Trip</h5>
+            </div>
+            <div class="card-body p-4">
+                {{ include('trip/_form.html.twig') }}
+            </div>
+            <div class="card-footer">
+                <a href="{{ path('app_trip_index') }}" class="btn btn-outline-secondary">← Back to list</a>
+            </div>
+        </div>
+    </div>
+</div>
 
-    <a href="{{ path('app_trip_index') }}">back to list</a>
 {% endblock %}

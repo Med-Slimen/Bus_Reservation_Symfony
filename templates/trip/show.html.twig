@@ -1,46 +1,75 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Trip{% endblock %}
+{% block title %}Trip Details{% endblock %}
 
 {% block body %}
-    <h1>Trip</h1>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ trip.id }}</td>
-            </tr>
-            <tr>
-                <th>DepartureTime</th>
-                <td>{{ trip.departureTime ? trip.departureTime|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>ArrivalTime</th>
-                <td>{{ trip.arrivalTime ? trip.arrivalTime|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>DepartureCity</th>
-                <td>{{ trip.departureCity }}</td>
-            </tr>
-            <tr>
-                <th>ArrivalCity</th>
-                <td>{{ trip.arrivalCity }}</td>
-            </tr>
-            <tr>
-                <th>Price</th>
-                <td>{{ trip.price }}</td>
-            </tr>
-            <tr>
-                <th>Status</th>
-                <td>{{ trip.status }}</td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-7">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🚌 Trip Details</h5>
+                    <span>
+                        {% if trip.status == 'active' %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ trip.status }}</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="card-body p-4">
 
-    <a href="{{ path('app_trip_index') }}">back to list</a>
+                    <!-- Route -->
+                    <div class="text-center mb-4">
+                        <h3>
+                            {{ trip.departureCity }}
+                            <span class="text-muted mx-2">➡️</span>
+                            {{ trip.arrivalCity }}
+                        </h3>
+                    </div>
 
-    <a href="{{ path('app_trip_edit', {'id': trip.id}) }}">edit</a>
+                    <hr>
 
-    {{ include('trip/_delete_form.html.twig') }}
+                    <!-- Details -->
+                    <div class="row text-center mb-4">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">🕐 Departure</small>
+                            <strong>{{ trip.departureTime ? trip.departureTime|date('d/m/Y H:i') : 'N/A' }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">🕐 Arrival</small>
+                            <strong>{{ trip.arrivalTime ? trip.arrivalTime|date('d/m/Y H:i') : 'N/A' }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">💰 Price</small>
+                            <strong class="fs-5">{{ trip.price }} DT</strong>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Bus info -->
+                    <div class="row text-center">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">🚌 Bus</small>
+                            <strong>{{ trip.bus ? trip.bus.plateNumber : 'N/A' }}</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">💺 Capacity</small>
+                            <strong>{{ trip.bus ? trip.bus.capacity ~ ' seats' : 'N/A' }}</strong>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <a href="{{ path('app_trip_index') }}" class="btn btn-outline-secondary">← Back to list</a>
+                    <div>
+                        <a href="{{ path('app_trip_edit', {'id': trip.id}) }}" class="btn btn-dark">Edit</a>
+                        {{ include('trip/_delete_form.html.twig') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 {% endblock %}

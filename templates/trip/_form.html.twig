@@ -1,4 +1,51 @@
 {{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+
+    <div class="mb-3">
+        {{ form_label(form.departureCity, 'Departure City', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.departureCity, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.departureCity) }}
+    </div>
+
+    <div class="mb-3">
+        {{ form_label(form.arrivalCity, 'Arrival City', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.arrivalCity, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.arrivalCity) }}
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form_label(form.departureTime, 'Departure Time', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.departureTime, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.departureTime) }}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form_label(form.arrivalTime, 'Arrival Time', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.arrivalTime, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.arrivalTime) }}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form_label(form.price, 'Price (DT)', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.price, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.price) }}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form_label(form.status, 'Status', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.status, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(form.status) }}
+        </div>
+    </div>
+
+    <div class="mb-3">
+        {{ form_label(form.bus, 'Bus', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.bus, {'attr': {'class': 'form-select'}}) }}
+        {{ form_errors(form.bus) }}
+    </div>
+
+    <div class="d-grid mt-4">
+        <button class="btn btn-dark btn-lg">{{ button_label|default('Save') }}</button>
+    </div>
+
 {{ form_end(form) }}

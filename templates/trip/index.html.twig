@@ -6,7 +6,10 @@
 {% block body %}
 
 	<div class="d-flex justify-content-between align-items-center mb-4">
-		<h2>🚌 Available Trips</h2>
+		<h2>🚌
+			{% if is_granted('ROLE_ADMIN') %}Manage Trips{% else %}Available Trips
+			{% endif %}
+		</h2>
 		{% if is_granted('ROLE_ADMIN') %}
 			<a href="{{ path('app_trip_new') }}" class="btn btn-dark">+ Add New Trip</a>
 		{% endif %}
@@ -14,9 +17,64 @@
 
 	{% if trips is empty %}
 		<div class="alert alert-info text-center">
-			No trips available at the moment. Please check back later.
+			No trips available at the moment.
 		</div>
+
+	{% elseif is_granted('ROLE_ADMIN') %}
+		<!-- ADMIN VIEW: Table -->
+		<div class="table-responsive">
+			<table class="table table-hover align-middle">
+				<thead class="table-dark">
+					<tr>
+						<th>#</th>
+						<th>Route</th>
+						<th>Departure</th>
+						<th>Arrival</th>
+						<th>Bus</th>
+						<th>Price</th>
+						<th>Status</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for trip in trips %}
+						<tr>
+							<td>{{ trip.id }}</td>
+							<td>
+								<strong>{{ trip.departureCity }}</strong>
+								➡️
+								<strong>{{ trip.arrivalCity }}</strong>
+							</td>
+							<td>{{ trip.departureTime ? trip.departureTime|date('d/m/Y H:i') : 'N/A' }}</td>
+							<td>{{ trip.arrivalTime ? trip.arrivalTime|date('d/m/Y H:i') : 'N/A' }}</td>
+							<td>{{ trip.bus ? trip.bus.plateNumber : 'N/A' }}</td>
+							<td>
+								<strong>{{ trip.price }}
+									DT</strong>
+							</td>
+							<td>
+								{% if trip.status == 'active' %}
+									<span class="badge bg-success">Active</span>
+								{% else %}
+									<span class="badge bg-secondary">{{ trip.status }}</span>
+								{% endif %}
+							</td>
+							<td>
+								<a href="{{ path('app_trip_show', {'id': trip.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
+								<a href="{{ path('app_trip_edit', {'id': trip.id}) }}" class="btn btn-sm btn-dark">Edit</a>
+								<form method="post" action="{{ path('app_trip_delete', {'id': trip.id}) }}" style="display:inline" onsubmit="return confirm('Delete this trip?');">
+									<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ trip.id) }}">
+									<button class="btn btn-sm btn-danger">Delete</button>
+								</form>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+
 	{% else %}
+		<!-- USER VIEW: Cards -->
 		<div class="row">
 			{% for trip in trips %}
 				<div class="col-md-4 mb-4">
@@ -56,12 +114,18 @@
 							<span class="fs-5 fw-bold text-dark">{{ trip.price }}
 								DT</span>
 							<div>
-								{% if is_granted('ROLE_USER') %}
-									{% if bookedTripIds[trip.id] is defined %}
+								{% if is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+								{%if bookedTripIds[trip.id] is defined %}
 										<span class="badge bg-success p-2">
 											✅ Booked — Seat
 											{{ bookedTripIds[trip.id] }}
 										</span>
+									{% elseif trip.status == 'full' %}
+										<span class="badge bg-danger p-2">🚫 Fully Booked</span>
+									{% elseif trip.status == 'cancelled' %}
+										<span class="badge bg-secondary p-2">❌ Cancelled</span>
+									{% elseif trip.status == 'completed' %}
+										<span class="badge bg-secondary p-2">✅ Completed</span>
 									{% else %}
 										<a href="{{ path('app_reservation_new', {'trip': trip.id}) }}" class="btn btn-dark btn-sm">Book</a>
 									{% endif %}

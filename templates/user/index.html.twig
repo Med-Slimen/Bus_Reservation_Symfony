@@ -41,9 +41,13 @@
                             {% endif %}
                         </td>
                         <td>
-                            <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
-                            <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        </td>
+    <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
+    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-dark">Edit</a>
+    <form method="post" action="{{ path('app_user_delete', {'id': user.id}) }}" style="display:inline" onsubmit="return confirm('Delete this user?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+        <button class="btn btn-sm btn-danger">Delete</button>
+    </form>
+</td>
                     </tr>
                 {% endfor %}
                 </tbody>

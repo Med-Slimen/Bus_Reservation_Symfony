@@ -1,77 +1,160 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}My Reservations
-{% endblock %}
+{% block title %}{% if is_granted('ROLE_ADMIN') %}All Reservations{% else %}My Reservations{% endif %}{% endblock %}
 
 {% block body %}
 
-	<div class="d-flex justify-content-between align-items-center mb-4">
-		<h2>🎫 My Reservations</h2>
-		<a href="{{ path('app_reservation_new') }}" class="btn btn-dark">+ New Reservation</a>
-	</div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🎫 {% if is_granted('ROLE_ADMIN') %}All Reservations{% else %}My Reservations{% endif %}</h2>
+        {% if not is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_reservation_new') }}" class="btn btn-dark">+ New Reservation</a>
+        {% endif %}
+    </div>
 
-	{% if reservations is empty %}
-		<div class="alert alert-info text-center">
-			You have no reservations yet.
-			<a href="{{ path('app_trip_index') }}">Browse available trips</a>
-		</div>
-	{% else %}
-		<div class="table-responsive">
-			<table class="table table-hover align-middle">
-				<thead class="table-dark">
-					<tr>
-						<th>#</th>
-						<th>Trip</th>
-						<th>Date</th>
-						<th>Seat</th>
-						<th>Status</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-				<tbody>
-					{% for reservation in reservations %}
-						<tr>
-							<td>{{ reservation.id }}</td>
-							<td>
-								{% if reservation.trip %}
-									{{ reservation.trip.departureCity }}
-									➡️
-									{{ reservation.trip.arrivalCity }}
-									<br>
-									<small class="text-muted">
-										{{ reservation.trip.departureTime ? reservation.trip.departureTime|date('d/m/Y H:i') : 'N/A' }}
-									</small>
-								{% else %}
-									N/A
-								{% endif %}
-							</td>
-							<td>
-								{{ reservation.dateRes ? reservation.dateRes|date('d/m/Y H:i') : 'N/A' }}
-							</td>
-							<td>{{ reservation.seatNumber ?? 'N/A' }}</td>
-							<td>
-								{% if reservation.status == 'confirmed' %}
-									<span class="badge bg-success">Confirmed</span>
-								{% elseif reservation.status == 'cancelled' %}
-									<span class="badge bg-danger">Cancelled</span>
-								{% else %}
-									<span class="badge bg-warning text-dark">{{ reservation.status }}</span>
-								{% endif %}
-							</td>
-							<td>
-								<a href="{{ path('app_reservation_show', {'id': reservation.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
-								{% if reservation.status != 'cancelled' %}
-									<form method="post" action="{{ path('app_reservation_cancel', {'id': reservation.id}) }}" style="display:inline">
-										<input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
-										<button class="btn btn-sm btn-danger" onclick="return confirm('Cancel this reservation?')">Cancel</button>
-									</form>
-								{% endif %}
-							</td>
-						</tr>
-					{% endfor %}
-				</tbody>
-			</table>
-		</div>
-	{% endif %}
+    {% if is_granted('ROLE_ADMIN') %}
+
+        {% if reservationsByTrip is empty %}
+            <div class="alert alert-info text-center">No reservations found.</div>
+        {% else %}
+            {% for item in reservationsByTrip %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <span>
+                            🚌 <strong>{{ item.trip.departureCity }}</strong>
+                            ➡️
+                            <strong>{{ item.trip.arrivalCity }}</strong>
+                            &nbsp;|&nbsp;
+                            {{ item.trip.departureTime ? item.trip.departureTime|date('d/m/Y H:i') : 'N/A' }}
+                        </span>
+                        <span>
+                            Bus: {{ item.trip.bus ? item.trip.bus.plateNumber : 'N/A' }}
+                            &nbsp;|&nbsp;
+                            Capacity: {{ item.trip.bus ? item.trip.bus.capacity : 'N/A' }}
+                            &nbsp;|&nbsp;
+                            <span class="badge bg-warning text-dark">{{ item.reservations|length }} reserved</span>
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Passenger</th>
+                                        <th>Email</th>
+                                        <th>Seat</th>
+                                        <th>Booking Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for reservation in item.reservations %}
+                                    <tr>
+                                        <td>{{ reservation.id }}</td>
+                                        <td>
+                                            <strong>{{ reservation.user.name }} {{ reservation.user.lastName }}</strong>
+                                        </td>
+                                        <td>{{ reservation.user.email }}</td>
+                                        <td>
+                                            <span class="badge bg-dark">Seat {{ reservation.seatNumber }}</span>
+                                        </td>
+                                        <td>{{ reservation.dateRes ? reservation.dateRes|date('d/m/Y H:i') : 'N/A' }}</td>
+                                        <td>
+                                            {% if reservation.status == 'confirmed' %}
+                                                <span class="badge bg-success">Confirmed</span>
+                                            {% elseif reservation.status == 'cancelled' %}
+                                                <span class="badge bg-danger">Cancelled</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">{{ reservation.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ path('app_reservation_show', {'id': reservation.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
+                                            <form method="post" action="{{ path('app_reservation_delete', {'id': reservation.id}) }}" style="display:inline" onsubmit="return confirm('Delete this reservation?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reservation.id) }}">
+                                                <button class="btn btn-sm btn-danger">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+    {% else %}
+
+        {% if reservations is empty %}
+            <div class="alert alert-info text-center">
+                You have no reservations yet.
+                <a href="{{ path('app_trip_index') }}">Browse available trips</a>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Trip</th>
+                            <th>Booking Date</th>
+                            <th>Seat</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>{{ reservation.id }}</td>
+                            <td>
+                                {% if reservation.trip %}
+                                    <strong>{{ reservation.trip.departureCity }}</strong>
+                                    ➡️
+                                    <strong>{{ reservation.trip.arrivalCity }}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ reservation.trip.departureTime ? reservation.trip.departureTime|date('d/m/Y H:i') : 'N/A' }}
+                                    </small>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>{{ reservation.dateRes ? reservation.dateRes|date('d/m/Y H:i') : 'N/A' }}</td>
+                            <td>
+                                <span class="badge bg-dark">Seat {{ reservation.seatNumber ?? 'N/A' }}</span>
+                            </td>
+                            <td>
+                                {% if reservation.status == 'confirmed' %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                {% elseif reservation.status == 'cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ reservation.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('app_reservation_show', {'id': reservation.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
+                                {% if reservation.status == 'confirmed' %}
+                                    <a href="{{ path('app_reservation_invoice', {'id': reservation.id}) }}" class="btn btn-sm btn-warning">⬇ Invoice</a>
+                                {% endif %}
+                                {% if reservation.status != 'cancelled' %}
+                                    <form method="post" action="{{ path('app_reservation_cancel', {'id': reservation.id}) }}" style="display:inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
+                                        <button class="btn btn-sm btn-danger" onclick="return confirm('Cancel this reservation?')">Cancel</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+    {% endif %}
 
 {% endblock %}

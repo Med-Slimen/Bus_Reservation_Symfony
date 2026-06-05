@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background-color: #1a1a2e;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .invoice-info {
+            padding: 20px 30px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .ticket {
+            border: 2px dashed #1a1a2e;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .ticket-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .ticket-header h2 {
+            font-size: 22px;
+            color: #1a1a2e;
+            margin: 0;
+        }
+
+        .route {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin: 15px 0;
+        }
+
+        .details-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .details-grid td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .details-grid td:first-child {
+            color: #666;
+            width: 40%;
+        }
+
+        .details-grid td:last-child {
+            font-weight: bold;
+        }
+
+        .seat-badge {
+            background-color: #1a1a2e;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            display: inline-block;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 13px;
+            display: inline-block;
+        }
+
+        .status-confirmed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            border-top: 2px solid #eee;
+            margin-top: 30px;
+        }
+
+        .price-box {
+            background-color: #1a1a2e;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .price-box .price {
+            font-size: 28px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Bus Reservation</h1>
+        <p>Your official ticket invoice</p>
+    </div>
+
+    <!-- Invoice Info -->
+    <div class="content">
+        <table style="width:100%; margin-bottom: 20px;">
+            <tr>
+                <td>
+                    <strong>Invoice #{{ reservation.id }}</strong><br>
+                    <span style="color:#666">Date: {{ reservation.dateRes ? reservation.dateRes|date('d/m/Y H:i') : 'N/A' }}</span>
+                </td>
+                <td style="text-align:right">
+                    <span class="status-badge {{ reservation.status == 'confirmed' ? 'status-confirmed' : 'status-cancelled' }}">
+                        {{ reservation.status|upper }}
+                    </span>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Ticket -->
+        <div class="ticket">
+            <div class="ticket-header">
+                <h2>Bus Ticket</h2>
+            </div>
+
+            <div class="route">
+                {{ reservation.trip ? reservation.trip.departureCity : 'N/A' }}
+                &nbsp;--&gt;&nbsp;
+                {{ reservation.trip ? reservation.trip.arrivalCity : 'N/A' }}
+            </div>
+
+            <table class="details-grid">
+                <tr>
+                    <td>Passenger</td>
+                    <td>{{ reservation.user.name }} {{ reservation.user.lastName }}</td>
+                </tr>
+                <tr>
+                    <td>Email</td>
+                    <td>{{ reservation.user.email }}</td>
+                </tr>
+                <tr>
+                    <td>Departure</td>
+                    <td>{{ reservation.trip ? reservation.trip.departureTime|date('d/m/Y H:i') : 'N/A' }}</td>
+                </tr>
+                <tr>
+                    <td>Arrival</td>
+                    <td>{{ reservation.trip ? reservation.trip.arrivalTime|date('d/m/Y H:i') : 'N/A' }}</td>
+                </tr>
+                <tr>
+                    <td>Bus</td>
+                    <td>{{ reservation.trip and reservation.trip.bus ? reservation.trip.bus.plateNumber : 'N/A' }}</td>
+                </tr>
+                <tr>
+                    <td>Seat Number</td>
+                    <td><span class="seat-badge">Seat {{ reservation.seatNumber }}</span></td>
+                </tr>
+                <tr>
+                    <td>Booking Date</td>
+                    <td>{{ reservation.dateRes ? reservation.dateRes|date('d/m/Y H:i') : 'N/A' }}</td>
+                </tr>
+            </table>
+
+            <div class="price-box">
+                <div style="font-size:14px; margin-bottom:5px;">Total Price</div>
+                <div class="price">{{ reservation.trip ? reservation.trip.price : '0' }} DT</div>
+            </div>
+        </div>
+
+        <p style="text-align:center; color:#666; font-size:12px;">
+            Please present this ticket at the bus station. Thank you for choosing Bus Reservation!
+        </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Bus Reservation System — Generated on {{ "now"|date("d/m/Y H:i") }}</p>
+        <p>This is an official ticket. Keep it safe.</p>
+    </div>
+
+</body>
+</html>

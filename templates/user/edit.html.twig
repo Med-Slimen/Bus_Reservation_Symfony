@@ -3,11 +3,22 @@
 {% block title %}Edit User{% endblock %}
 
 {% block body %}
-    <h1>Edit User</h1>
 
-    {{ include('user/_form.html.twig', {'button_label': 'Update'}) }}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">✏️ Edit User</h5>
+            </div>
+            <div class="card-body p-4">
+                {{ include('user/_form.html.twig', {'button_label': 'Update User', 'is_new': false}) }}
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="{{ path('app_user_index') }}" class="btn btn-outline-secondary">← Back to list</a>
+                {{ include('user/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+</div>
 
-    <a href="{{ path('app_user_index') }}">back to list</a>
-
-    {{ include('user/_delete_form.html.twig') }}
 {% endblock %}

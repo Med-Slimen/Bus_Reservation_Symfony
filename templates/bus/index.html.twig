@@ -44,10 +44,15 @@
                                 <span class="badge bg-secondary">{{ bu.status }}</span>
                             {% endif %}
                         </td>
+                     
                         <td>
-                            <a href="{{ path('app_bus_show', {'id': bu.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
-                            <a href="{{ path('app_bus_edit', {'id': bu.id}) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        </td>
+    <a href="{{ path('app_bus_show', {'id': bu.id}) }}" class="btn btn-sm btn-outline-dark">Show</a>
+    <a href="{{ path('app_bus_edit', {'id': bu.id}) }}" class="btn btn-sm btn-dark">Edit</a>
+    <form method="post" action="{{ path('app_bus_delete', {'id': bu.id}) }}" style="display:inline" onsubmit="return confirm('Delete this bus?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ bu.id) }}">
+        <button class="btn btn-sm btn-danger">Delete</button>
+    </form>
+</td>
                     </tr>
                 {% endfor %}
                 </tbody>

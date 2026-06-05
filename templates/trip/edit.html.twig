@@ -3,11 +3,22 @@
 {% block title %}Edit Trip{% endblock %}
 
 {% block body %}
-    <h1>Edit Trip</h1>
 
-    {{ include('trip/_form.html.twig', {'button_label': 'Update'}) }}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">✏️ Edit Trip</h5>
+            </div>
+            <div class="card-body p-4">
+                {{ include('trip/_form.html.twig', {'button_label': 'Update Trip'}) }}
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="{{ path('app_trip_index') }}" class="btn btn-outline-secondary">← Back to list</a>
+                {{ include('trip/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+</div>
 
-    <a href="{{ path('app_trip_index') }}">back to list</a>
-
-    {{ include('trip/_delete_form.html.twig') }}
 {% endblock %}

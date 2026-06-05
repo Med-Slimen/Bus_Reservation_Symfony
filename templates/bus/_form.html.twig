@@ -1,4 +1,25 @@
 {{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+
+    <div class="mb-3">
+        {{ form_label(form.plateNumber, 'Plate Number', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.plateNumber, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.plateNumber) }}
+    </div>
+
+    <div class="mb-3">
+        {{ form_label(form.capacity, 'Capacity (seats)', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.capacity, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.capacity) }}
+    </div>
+
+    <div class="mb-3">
+        {{ form_label(form.status, 'Status', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+        {{ form_errors(form.status) }}
+    </div>
+
+    <div class="d-grid mt-4">
+        <button class="btn btn-dark btn-lg">{{ button_label|default('Save') }}</button>
+    </div>
+
 {{ form_end(form) }}

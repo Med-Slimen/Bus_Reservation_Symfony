@@ -11,24 +11,36 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Dompdf\Dompdf;
 use App\Entity\Trip;
 #[Route('/reservation')]
 final class ReservationController extends AbstractController
 {
     #[Route(name: 'app_reservation_index', methods: ['GET'])]
-    public function index(ReservationRepository $reservationRepository): Response
-    {
-        // Show only current user's reservations (unless admin)
-        if ($this->isGranted('ROLE_ADMIN')) {
-            $reservations = $reservationRepository->findAll();
-        } else {
-            $reservations = $reservationRepository->findBy(['user' => $this->getUser()]);
+public function index(ReservationRepository $reservationRepository, TripRepository $tripRepository): Response
+{
+    if ($this->isGranted('ROLE_ADMIN')) {
+        // Group reservations by trip
+        $trips = $tripRepository->findAll();
+        $reservationsByTrip = [];
+        foreach ($trips as $trip) {
+            $reservations = $reservationRepository->findBy(['trip' => $trip]);
+            if (count($reservations) > 0) {
+                $reservationsByTrip[] = [
+                    'trip' => $trip,
+                    'reservations' => $reservations,
+                ];
+            }
         }
-
         return $this->render('reservation/index.html.twig', [
-            'reservations' => $reservations,
+            'reservationsByTrip' => $reservationsByTrip,
         ]);
     }
+
+    return $this->render('reservation/index.html.twig', [
+        'reservations' => $reservationRepository->findBy(['user' => $this->getUser()]),
+    ]);
+}
 
     #[Route('/new', name: 'app_reservation_new', methods: ['GET', 'POST'])]
 public function new(Request $request, EntityManagerInterface $entityManager, TripRepository $tripRepository, ReservationRepository $reservationRepository): Response
@@ -57,27 +69,34 @@ public function new(Request $request, EntityManagerInterface $entityManager, Tri
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
-        $trip = $reservation->getTrip();
+    $trip = $reservation->getTrip();
 
-        if (!$trip || !$trip->getBus()) {
-            $this->addFlash('danger', 'This trip has no bus assigned.');
-            return $this->redirectToRoute('app_trip_index');
-        }
-
-        $seatNumber = $this->getNextAvailableSeat($trip, $reservationRepository);
-
-        if ($seatNumber === null) {
-            $this->addFlash('danger', 'Sorry, this trip is fully booked!');
-            return $this->redirectToRoute('app_trip_index');
-        }
-
-        $reservation->setSeatNumber($seatNumber);
-        $entityManager->persist($reservation);
-        $entityManager->flush();
-
-        $this->addFlash('success', 'Reservation confirmed! Your seat number is ' . $seatNumber . '.');
-        return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+    if (!$trip || !$trip->getBus()) {
+        $this->addFlash('danger', 'This trip has no bus assigned.');
+        return $this->redirectToRoute('app_trip_index');
     }
+
+    $seatNumber = $this->getNextAvailableSeat($trip, $reservationRepository);
+
+    if ($seatNumber === null) {
+        $this->addFlash('danger', 'Sorry, this trip is fully booked!');
+        return $this->redirectToRoute('app_trip_index');
+    }
+
+    $reservation->setSeatNumber($seatNumber);
+    $entityManager->persist($reservation);
+
+    // Check if this was the last seat — if so mark trip as full
+    $takenSeats = $reservationRepository->findTakenSeats($trip);
+    if (count($takenSeats) + 1 >= $trip->getBus()->getCapacity()) {
+        $trip->setStatus('full');
+    }
+
+    $entityManager->flush();
+
+    $this->addFlash('success', 'Reservation confirmed! Your seat number is ' . $seatNumber . '.');
+    return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
+}
 
     return $this->render('reservation/new.html.twig', [
         'reservation' => $reservation,
@@ -153,4 +172,32 @@ public function new(Request $request, EntityManagerInterface $entityManager, Tri
 
         return null; // No seats available
     }
+    #[Route('/{id}/invoice', name: 'app_reservation_invoice', methods: ['GET'])]
+public function invoice(Reservation $reservation): Response
+{
+    // Make sure only the owner or admin can download
+    if ($reservation->getUser() !== $this->getUser() && !$this->isGranted('ROLE_ADMIN')) {
+        throw $this->createAccessDeniedException();
+    }
+
+    $html = $this->renderView('reservation/invoice.html.twig', [
+        'reservation' => $reservation,
+    ]);
+
+    $dompdf = new Dompdf();
+    $dompdf->loadHtml($html);
+    $dompdf->setPaper('A4', 'portrait');
+    $dompdf->render();
+
+    $filename = 'invoice-reservation-' . $reservation->getId() . '.pdf';
+
+    return new Response(
+        $dompdf->output(),
+        200,
+        [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]
+    );
+}
 }

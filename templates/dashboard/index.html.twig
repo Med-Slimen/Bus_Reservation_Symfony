@@ -1,0 +1,175 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block body %}
+
+    <h2 class="mb-4">📊 Admin Dashboard</h2>
+
+    <!-- Stats Row -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-dark shadow">
+                <div class="card-body text-center">
+                    <div class="fs-1">🚌</div>
+                    <h3 class="mt-2">{{ totalBuses }}</h3>
+                    <p class="mb-0">Total Buses</p>
+                    <small>{{ activeBuses }} active</small>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ path('app_bus_index') }}" class="text-white">Manage Buses →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-secondary shadow">
+                <div class="card-body text-center">
+                    <div class="fs-1">🗺️</div>
+                    <h3 class="mt-2">{{ totalTrips }}</h3>
+                    <p class="mb-0">Total Trips</p>
+                    <small>{{ activeTrips }} active</small>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ path('app_trip_index') }}" class="text-white">Manage Trips →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white shadow" style="background-color: #198754;">
+                <div class="card-body text-center">
+                    <div class="fs-1">🎫</div>
+                    <h3 class="mt-2">{{ totalReservations }}</h3>
+                    <p class="mb-0">Total Reservations</p>
+                    <small>{{ confirmedReservations }} confirmed</small>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ path('app_reservation_index') }}" class="text-white">Manage Reservations →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white shadow" style="background-color: #0d6efd;">
+                <div class="card-body text-center">
+                    <div class="fs-1">👤</div>
+                    <h3 class="mt-2">{{ totalUsers }}</h3>
+                    <p class="mb-0">Total Users</p>
+                    <small>&nbsp;</small>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ path('app_user_index') }}" class="text-white">Manage Users →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">📈 Reservation Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>✅ Confirmed</span>
+                        <span class="badge bg-success fs-6">{{ confirmedReservations }}</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: {{ totalReservations > 0 ? (confirmedReservations / totalReservations * 100)|round : 0 }}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>❌ Cancelled</span>
+                        <span class="badge bg-danger fs-6">{{ cancelledReservations }}</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-danger" style="width: {{ totalReservations > 0 ? (cancelledReservations / totalReservations * 100)|round : 0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">🚌 Bus Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>✅ Active Buses</span>
+                        <span class="badge bg-success fs-6">{{ activeBuses }}</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: {{ totalBuses > 0 ? (activeBuses / totalBuses * 100)|round : 0 }}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>✅ Active Trips</span>
+                        <span class="badge bg-secondary fs-6">{{ activeTrips }}</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-secondary" style="width: {{ totalTrips > 0 ? (activeTrips / totalTrips * 100)|round : 0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Reservations -->
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">🕐 Latest Reservations</h5>
+            <a href="{{ path('app_reservation_index') }}" class="btn btn-sm btn-light">View All</a>
+        </div>
+        <div class="card-body p-0">
+            {% if latestReservations is empty %}
+                <div class="alert alert-info m-3">No reservations yet.</div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Passenger</th>
+                                <th>Trip</th>
+                                <th>Seat</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for reservation in latestReservations %}
+                            <tr>
+                                <td>{{ reservation.id }}</td>
+                                <td>
+                                    <strong>{{ reservation.user.name }} {{ reservation.user.lastName }}</strong>
+                                </td>
+                                <td>
+                                    {% if reservation.trip %}
+                                        {{ reservation.trip.departureCity }} ➡️ {{ reservation.trip.arrivalCity }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-dark">Seat {{ reservation.seatNumber }}</span></td>
+                                <td>{{ reservation.dateRes ? reservation.dateRes|date('d/m/Y H:i') : 'N/A' }}</td>
+                                <td>
+                                    {% if reservation.status == 'confirmed' %}
+                                        <span class="badge bg-success">Confirmed</span>
+                                    {% elseif reservation.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">{{ reservation.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}
